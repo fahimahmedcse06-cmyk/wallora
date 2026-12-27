@@ -574,3 +574,51 @@ a {
     padding: 35px 15px;
   }
 }
+
+/* AUTH NAVIGATION */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-auth {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #eee;
+  transition: color .3s;
+}
+
+.nav-auth:hover {
+  color: #c9b78b;
+}
+
+.nav-signup {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #090909;
+  background: #c9b78b;
+  padding: 12px 17px;
+  transition: background .3s;
+}
+
+.nav-signup:hover {
+  background: #e0d0a8;
+}
+
+@media (max-width: 650px) {
+  .nav-actions {
+    gap: 12px;
+  }
+
+  .nav-auth,
+  .nav-signup,
+  .nav-link {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .nav-signup {
+    padding: 9px 10px;
+  }
+}

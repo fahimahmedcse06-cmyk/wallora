@@ -84,9 +84,13 @@ function App() {
 
         <span className="nav-center">THE ART OF YOUR SCREEN</span>
 
-        <a className="nav-link" href="#gallery">
-          EXPLORE <span>↗</span>
-        </a>
+        <nav className="nav-actions">
+          <a className="nav-link" href="#gallery">
+            EXPLORE <span>↗</span>
+          </a>
+          <a className="nav-auth" href="/login">LOGIN</a>
+          <a className="nav-signup" href="/signup">SIGN UP</a>
+        </nav>
       </header>
 
       <section className="discovery">
