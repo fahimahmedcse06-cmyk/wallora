@@ -133,28 +133,54 @@ function App() {
   }
 
   async function handleWallpaperDownload(wallpaper) {
-    const downloadTab = window.open('about:blank', '_blank')
-
     try {
+      const response = await fetch(wallpaper.image_url)
+
+      if (!response.ok) {
+        throw new Error(`Image download failed: ${response.status}`)
+      }
+
+      const blob = await response.blob()
+      const objectUrl = URL.createObjectURL(blob)
+
+      const extensionByType = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp',
+        'image/avif': 'avif',
+      }
+
+      const extension =
+        extensionByType[blob.type] ||
+        new URL(wallpaper.image_url).pathname.match(/\\.(jpg|jpeg|png|webp|avif)$/i)?.[1] ||
+        'jpg'
+
+      const safeTitle =
+        (wallpaper.title || 'wallpaper')
+          .normalize('NFKD')
+          .replace(/[^a-zA-Z0-9_-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 80) || 'wallpaper'
+
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = `${safeTitle}.${extension}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500)
+
       const { error } = await supabase.rpc('record_wallpaper_download', {
         p_wallpaper_id: wallpaper.id,
       })
 
-      if (error) throw error
-
-      if (downloadTab) {
-        downloadTab.location.href = wallpaper.image_url
-      } else {
-        window.location.href = wallpaper.image_url
+      if (error) {
+        console.error('Download tracking failed:', error.message)
       }
     } catch (error) {
-      console.error('Download tracking failed:', error.message)
-
-      if (downloadTab) {
-        downloadTab.close()
-      }
-
-      window.alert('Download could not be recorded. Please try again.')
+      console.error('Wallpaper download failed:', error)
+      window.alert('Download failed. Please check your connection and try again.')
     }
   }
 
@@ -466,15 +492,14 @@ function App() {
                     <h3>{wallpaper.title}</h3>
                     <p>{wallpaper.category}</p>
                   </div>
-                  <a
+                  <button
+                    type="button"
                     className="download-link"
-                    href={wallpaper.image_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${wallpaper.title}`}
+                    onClick={() => handleWallpaperDownload(wallpaper)}
+                    aria-label={`Download ${wallpaper.title}`}
                   >
-                    ↗
-                  </a>
+                    ↓
+                  </button>
                 </div>
               </article>
             ))

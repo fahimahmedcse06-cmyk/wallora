@@ -472,6 +472,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 .download-link {
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
   width: 38px;
   height: 38px;
   display: grid;
