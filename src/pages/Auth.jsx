@@ -12,6 +12,29 @@ export default function Auth({ mode }) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+
+  async function handleGoogleLogin() {
+    setMessage('')
+    setLoading(true)
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: {
+            prompt: 'select_account'
+          }
+        }
+      })
+
+      if (error) throw error
+    } catch (error) {
+      setMessage(error.message)
+      setLoading(false)
+    }
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -74,6 +97,18 @@ export default function Auth({ mode }) {
             : 'Sign in to continue your wallpaper experience.'}
         </p>
 
+        <button
+          type="button"
+          className="auth-google-button"
+          onClick={handleGoogleLogin}
+          disabled={loading}
+        >
+          <span className="google-mark">G</span>
+          Continue with Google
+        </button>
+
+        <div className="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+
         <form onSubmit={handleSubmit}>
           <label htmlFor="auth-email">EMAIL ADDRESS</label>
           <input
@@ -89,7 +124,7 @@ export default function Auth({ mode }) {
           <label htmlFor="auth-password">PASSWORD</label>
           <input
             id="auth-password"
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             value={password}
             onChange={e => setPassword(e.target.value)}
             placeholder="Enter your password"
@@ -97,6 +132,13 @@ export default function Auth({ mode }) {
             minLength={6}
             required
           />
+          <button
+            type="button"
+            className="auth-password-toggle"
+            onClick={() => setShowPassword(value => !value)}
+          >
+            {showPassword ? 'Hide password' : 'Show password'}
+          </button>
 
           {!isSignup && (
             <p className="auth-switch" style={{ textAlign: 'right', marginTop: '12px' }}>
