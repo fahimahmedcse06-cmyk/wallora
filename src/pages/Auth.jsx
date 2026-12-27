@@ -98,6 +98,12 @@ export default function Auth({ mode }) {
             required
           />
 
+          {!isSignup && (
+            <p className="auth-switch" style={{ textAlign: 'right', marginTop: '12px' }}>
+              <Link to="/forgot-password">Forgot password?</Link>
+            </p>
+          )}
+
           {isSignup && (
             <>
               <label htmlFor="auth-confirm">CONFIRM PASSWORD</label>
